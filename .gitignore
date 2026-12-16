@@ -61,3 +61,7 @@ tmp/
 .stryker-tmp/
 # Local-only working docs (not versioned by request)
 docs/
+
+# VitePress
+site/.vitepress/cache/
+site/.vitepress/dist/
