@@ -24,20 +24,23 @@ One static factory per document, each returning a validator:
 
 And one generator per generatable document, each returning a string:
 
-| Generator                         | Notes                 |
-| --------------------------------- | --------------------- |
-| `generateCpf(formatted = false)`  |                       |
-| `generateCnpj(formatted = false)` |                       |
-| `generateCnh()`                   |                       |
-| `generateCep(formatted = false)`  |                       |
-| `generateCns(formatted = false)`  |                       |
-| `generatePis(formatted = false)`  |                       |
-| `generateIe(state)`               | `state` as for `ie()` |
-| `generateRenavam()`               |                       |
-| `generatePlaca()`                 |                       |
-| `generateTituloEleitor()`         |                       |
+| Generator                                           | Notes                                                     |
+| --------------------------------------------------- | --------------------------------------------------------- |
+| `generateCpf(formatted = false)`                    |                                                           |
+| `generateCnpj(formatted = false)`                   |                                                           |
+| `generateCnh()`                                     |                                                           |
+| `generateCep(formatted = false)`                    |                                                           |
+| `generateCns(formatted = false)`                    |                                                           |
+| `generatePis(formatted = false)`                    |                                                           |
+| `generateIe(state)`                                 | `state` as for `ie()`                                     |
+| `generateRenavam()`                                 |                                                           |
+| `generatePlaca()`                                   |                                                           |
+| `generateTituloEleitor()`                           |                                                           |
+| `generateCartao(brand = 'visa', formatted = false)` | `brand`: `visa`, `mastercard`, `amex`, `elo`, `hipercard` |
+| `generatePix(type = 'evp')`                         | `type`: `evp`, `cpf`, `cnpj`, `email`, `phone`            |
+| `generateCertidao()`                                |                                                           |
 
-In `ie()` and `generateIe()`, `state` is a `StateEnum` case or its IBGE code (`StateEnum|int` in PHP, `StateCode | number` in TypeScript).
+In `ie()` and `generateIe()`, `state` is a `StateEnum` case, the UF abbreviation in any case, or the IBGE code as a number or a string (`StateEnum|int|string` in PHP, `StateInput` in TypeScript). Anything else throws `InvalidStateRuleException` with the reason `unknown_uf`. In TypeScript, the `CardBrand` and `PixKeyType` types list the values `generateCartao()` and `generatePix()` take.
 
 ## Validator methods
 

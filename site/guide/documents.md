@@ -2,21 +2,21 @@
 
 Every document has a factory on the facade, named by its alias, and a class you can instantiate directly. The class names are the same in PHP and TypeScript.
 
-| Document                   | Alias           | Class                     | Length              | `format()` mask      | Metadata                     |
-| -------------------------- | --------------- | ------------------------- | ------------------- | -------------------- | ---------------------------- |
-| CPF                        | `cpf`           | `CPFValidation`           | 11 digits           | `529.982.247-25`     | `uf` (fiscal region)         |
-| CNPJ                       | `cnpj`          | `CNPJValidation`          | 14 characters       | `84.773.274/0001-03` | `isMatriz`, `isAlphanumeric` |
-| CNH                        | `cnh`           | `CNHValidation`           | 11 digits           | none                 | none                         |
-| CEP                        | `cep`           | `CEPValidation`           | 8 digits            | `78000-000`          | none                         |
-| CNS                        | `cns`           | `CNSValidation`           | 15 digits           | `100 0000 0006 0018` | `type`                       |
-| PIS/PASEP                  | `pis`           | `PISValidation`           | 11 digits           | `329.95061.58-9`     | none                         |
-| IE (state registration)    | `ie`            | `IEValidation`            | varies by state     | none                 | `uf`                         |
-| RENAVAM                    | `renavam`       | `RenavamValidation`       | 11 digits           | none                 | none                         |
-| Mercosul plate             | `placa`         | `PlateMercosulValidation` | 7 characters        | none                 | `pattern`                    |
-| Voter title                | `tituloEleitor` | `VoterTitleValidation`    | 12 digits           | none                 | none                         |
-| Payment card               | `cartao`        | `CartaoValidation`        | 8 to 19 digits      | none                 | `brand`                      |
-| PIX key                    | `pix`           | `PixValidation`           | depends on key type | none                 | `keyType`                    |
-| Civil-registry certificate | `certidao`      | `CertidaoValidation`      | 32 digits           | none                 | `type`                       |
+| Document                   | Alias           | Class                     | Length              | `format()` mask       | Metadata                     |
+| -------------------------- | --------------- | ------------------------- | ------------------- | --------------------- | ---------------------------- |
+| CPF                        | `cpf`           | `CPFValidation`           | 11 digits           | `529.982.247-25`      | `uf` (fiscal region)         |
+| CNPJ                       | `cnpj`          | `CNPJValidation`          | 14 characters       | `84.773.274/0001-03`  | `isMatriz`, `isAlphanumeric` |
+| CNH                        | `cnh`           | `CNHValidation`           | 11 digits           | none                  | none                         |
+| CEP                        | `cep`           | `CEPValidation`           | 8 digits            | `78000-000`           | none                         |
+| CNS                        | `cns`           | `CNSValidation`           | 15 digits           | `100 0000 0006 0018`  | `type`                       |
+| PIS/PASEP                  | `pis`           | `PISValidation`           | 11 digits           | `329.95061.58-9`      | none                         |
+| IE (state registration)    | `ie`            | `IEValidation`            | varies by state     | none                  | `uf`                         |
+| RENAVAM                    | `renavam`       | `RenavamValidation`       | 11 digits           | none                  | none                         |
+| Mercosul plate             | `placa`         | `PlateMercosulValidation` | 7 characters        | none                  | `pattern`                    |
+| Voter title                | `tituloEleitor` | `VoterTitleValidation`    | 12 digits           | none                  | none                         |
+| Payment card               | `cartao`        | `CartaoValidation`        | 8 to 19 digits      | `4111 1111 1111 1111` | `brand`                      |
+| PIX key                    | `pix`           | `PixValidation`           | depends on key type | none                  | `keyType`                    |
+| Civil-registry certificate | `certidao`      | `CertidaoValidation`      | 32 digits           | none                  | `type`                       |
 
 All checks run offline, from the number itself. None of them proves that a document was actually issued to someone.
 
@@ -72,7 +72,7 @@ One Mod-11 check digit. Sequences of one repeated digit fail with `known_invalid
 
 ## IE: all 27 states
 
-The state registration follows a different algorithm in every state, so the validator takes the state as a second argument. Pass a `StateEnum` case or its IBGE code.
+The state registration follows a different algorithm in every state, so the validator takes the state as a second argument. Pass a `StateEnum` case, the UF abbreviation in any case (`'SP'`, `'sp'`), or the IBGE code as a number or a string (`35`, `'35'`).
 
 ::: code-group
 
@@ -83,6 +83,7 @@ Identum::ie('343.173.196.450', StateEnum::SP)->isValid(); // true
 Identum::ie('P199163724045', StateEnum::SP)->isValid();   // true, rural producer
 Identum::ie('153189458', StateEnum::BA)->isValid();       // true, Mod-10 and Mod-11
 Identum::ie('7908930932562', StateEnum::MG)->isValid();   // true
+Identum::ie('343173196450', 'sp')->isValid();             // true, UF abbreviation
 ```
 
 ```ts [TypeScript]
@@ -92,6 +93,7 @@ Identum.ie('343173196450', StateEnum.SP).isValid(); // true
 Identum.ie('P199163724045', StateEnum.SP).isValid(); // true, rural producer
 Identum.ie('153189458', StateEnum.BA).isValid(); // true, Mod-10 and Mod-11
 Identum.ie('7908930932562', StateEnum.MG).isValid(); // true
+Identum.ie('343173196450', 'sp').isValid(); // true, UF abbreviation
 ```
 
 :::
@@ -115,6 +117,8 @@ Three letters, a digit, a letter and two digits, such as `ABC1D23`. Lowercase le
 ## Payment card
 
 The Luhn check (Mod-10, ISO/IEC 7812) on 8 to 19 digits. Numbers made of one repeated digit fail with `known_invalid`. `meta.brand` is a best-effort guess from the first digits: `visa`, `mastercard`, `amex`, `elo` or `hipercard`.
+
+`format()` groups the digits the way they are printed on the card: 4-6-5 for a 15-digit American Express (`3782 822463 10005`), 4-6-4 for a 14-digit Diners Club, and groups of four for anything else from 12 to 19 digits. Shorter numbers come back unchanged.
 
 ::: info Scope
 A card that passes only has a well-formed number. Whether it exists, is active or can be charged needs an online lookup with the issuer, which this library does not do.
