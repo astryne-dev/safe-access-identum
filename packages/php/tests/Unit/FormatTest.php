@@ -35,6 +35,27 @@ describe('format() applies the canonical mask; strip() removes it', function () 
         expect(Identum::cep('780')->format())->toBe('780');
     });
 
+    it('Cartão: groups of four, 4-6-5 for Amex and 4-6-4 for Diners', function () {
+        expect(Identum::cartao('4111111111111111')->format())->toBe('4111 1111 1111 1111');
+        expect(Identum::cartao('4111-1111-1111-1111')->format())->toBe('4111 1111 1111 1111');
+        expect(Identum::cartao('378282246310005')->format())->toBe('3782 822463 10005');
+        expect(Identum::cartao('341111111111111')->format())->toBe('3411 111111 11111');
+        expect(Identum::cartao('30569309025904')->format())->toBe('3056 930902 5904');
+        expect(Identum::cartao('36111111111111')->format())->toBe('3611 111111 1111');
+        expect(Identum::cartao('38111111111111')->format())->toBe('3811 111111 1111');
+        expect(Identum::cartao('35111111111111')->format())->toBe('3511 1111 1111 11');
+        expect(Identum::cartao('3711111111111111')->format())->toBe('3711 1111 1111 1111');
+        expect(Identum::cartao('3411111111111111')->format())->toBe('3411 1111 1111 1111');
+        expect(Identum::cartao('9341111111111111')->format())->toBe('9341 1111 1111 1111');
+        expect(Identum::cartao('411111111111111')->format())->toBe('4111 1111 1111 111');
+        expect(Identum::cartao('4222222222222')->format())->toBe('4222 2222 2222 2');
+        expect(Identum::cartao('123456789012')->format())->toBe('1234 5678 9012');
+        expect(Identum::cartao('1234567890123456789')->format())->toBe('1234 5678 9012 3456 789');
+        expect(Identum::cartao('12345678901')->format())->toBe('12345678901');
+        expect(Identum::cartao('12345678901234567890')->format())->toBe('12345678901234567890');
+        expect(Identum::cartao('4111 1111 1111 1111')->strip())->toBe('4111111111111111');
+    });
+
     it('documents without a canonical mask return the stripped value unchanged', function () {
         // Plate keeps its 7-char layout; CNH/RENAVAM/Voter have no separator.
         expect(Identum::placa('ABC1D23')->format())->toBe('ABC1D23');

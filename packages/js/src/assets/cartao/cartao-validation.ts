@@ -73,6 +73,24 @@ export class CartaoValidation extends AbstractValidatableDocument {
         return sum % 10 === 0;
     }
 
+    /**
+     * Groups the digits the way they are printed on the card: 4-6-5 for a
+     * 15-digit American Express (34/37), 4-6-4 for a 14-digit Diners Club
+     * (30/36/38), and groups of four for anything else from 12 to 19 digits.
+     * Shorter values are returned unchanged.
+     */
+    protected mask(stripped: string): string {
+        if (/^(?:3[47]\d{13}|3[068]\d{12})$/.test(stripped)) {
+            return `${stripped.slice(0, 4)} ${stripped.slice(4, 10)} ${stripped.slice(10)}`;
+        }
+
+        if (/^\d{12,19}$/.test(stripped)) {
+            return (stripped.match(/\d{1,4}/g) as string[]).join(' ');
+        }
+
+        return stripped;
+    }
+
     /** Best-effort card brand inferred from the BIN. */
     protected extractMeta(normalized: string): DocumentMeta {
         for (const [brand, patterns] of BRAND_RULES) {
