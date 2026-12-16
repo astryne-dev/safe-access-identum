@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/felipesauer/safeaccess-identum/compare/v0.2.1...v0.3.0) (2026-12-16)
+
+
+### Features
+
+* accept the UF abbreviation as the state in ie() and generateIe() ([#123](https://github.com/felipesauer/safeaccess-identum/issues/123)) ([5697c21](https://github.com/felipesauer/safeaccess-identum/commit/5697c21b7a60d8c38c37dba393019b15a8fb05af))
+* add generators for card numbers, PIX keys and certidão ([#125](https://github.com/felipesauer/safeaccess-identum/issues/125)) ([7ed1718](https://github.com/felipesauer/safeaccess-identum/commit/7ed171890320bd553968dad36bed29934ef08bc4))
+* format card numbers the way they are printed ([#124](https://github.com/felipesauer/safeaccess-identum/issues/124)) ([ed9f5cb](https://github.com/felipesauer/safeaccess-identum/commit/ed9f5cb6f04469314a1dc49d84325234180ac7d0))
+
 ## [0.2.1](https://github.com/felipesauer/safeaccess-identum/compare/php-v0.2.0...php-v0.2.1) (2026-08-27)
 
 
