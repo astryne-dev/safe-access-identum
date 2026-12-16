@@ -17,7 +17,7 @@ TypeScript/JavaScript library for validating Brazilian documents — CPF, CNPJ, 
 
 ---
 
-> **Version 0.2.** `validate()` now returns a rich result object instead of a boolean, with new capabilities (`format`, `generate`, metadata), new document types, and tree-shakeable subpath imports. Upgrading from 0.1.x? See [Migrating from 0.1.x](https://github.com/felipesauer/safeaccess-identum#migrating-from-01x).
+> **What's new in 0.3.0.** `ie()` and `generateIe()` accept the state as a UF abbreviation (`'SP'`, `'sp'`), `format()` prints card numbers the way they appear on the card (`3782 822463 10005` for Amex), and there are generators for test card numbers, PIX keys and certidão numbers: `generateCartao()`, `generatePix()` and `generateCertidao()`. In TypeScript, a non-string input now returns `invalid_format` instead of throwing. Upgrading from 0.1.x? See [Migrating from 0.1.x](https://github.com/felipesauer/safeaccess-identum#migrating-from-01x). Full guide, API reference and playground: [felipesauer.github.io/safeaccess-identum](https://felipesauer.github.io/safeaccess-identum/).
 
 ## Features
 
@@ -111,7 +111,7 @@ Identum.cpf('000.000.000-00').allowList(['000.000.000-00']).isValid(); // true
 Identum.cpf('52998224725').format(); // '529.982.247-25'
 Identum.cpf('529.982.247-25').strip(); // '52998224725'
 Identum.cartao('4111111111111111').format(); // '4111 1111 1111 1111'
-Identum.generateCpf(); // e.g. '76502099010'
+Identum.generateCpf(); // e.g. '70815902921'
 Identum.generateCnpj(true); // e.g. '12.345.678/0001-95'
 ```
 

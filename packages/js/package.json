@@ -4,6 +4,10 @@
     "private": false,
     "description": "Brazilian document validation (CPF, CNPJ, CNH, CEP, CNS, PIS, IE, RENAVAM, Mercosul Plate, Voter Title, Payment Card, PIX key, Certificate) — JavaScript/TypeScript",
     "license": "MIT",
+    "homepage": "https://felipesauer.github.io/safeaccess-identum/",
+    "bugs": {
+        "url": "https://github.com/felipesauer/safeaccess-identum/issues"
+    },
     "type": "module",
     "sideEffects": false,
     "files": [
@@ -104,6 +108,9 @@
         "type": "git",
         "url": "https://github.com/felipesauer/safeaccess-identum",
         "directory": "packages/js"
+    },
+    "engines": {
+        "node": ">=22"
     },
     "devDependencies": {
         "@stryker-mutator/core": "^10.1.1",

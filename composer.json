@@ -12,7 +12,7 @@
         "cnpj",
         "brazilian"
     ],
-    "homepage": "https://github.com/felipesauer/safeaccess-identum",
+    "homepage": "https://felipesauer.github.io/safeaccess-identum/",
     "authors": [
         {
             "name": "Felipe Sauer",
@@ -22,6 +22,7 @@
     ],
     "support": {
         "issues": "https://github.com/felipesauer/safeaccess-identum/issues",
+        "docs": "https://felipesauer.github.io/safeaccess-identum/",
         "source": "https://github.com/felipesauer/safeaccess-identum/tree/main/packages/php"
     },
     "require": {

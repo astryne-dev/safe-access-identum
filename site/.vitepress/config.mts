@@ -10,6 +10,7 @@ export default defineConfig({
     base: '/safeaccess-identum/',
     lang: 'en-US',
     cleanUrls: true,
+    sitemap: { hostname: 'https://felipesauer.github.io/safeaccess-identum/' },
     lastUpdated: true,
     head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/safeaccess-identum/logo.svg' }]],
     vite: {

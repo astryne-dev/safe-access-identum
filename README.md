@@ -57,7 +57,7 @@ The same API in TypeScript, identical output for identical input.
 
 **Don't use it as a source of business rules you can't inspect.** All validation algorithms are open, documented, and unit-tested — so you can audit exactly what's being checked. If a government specification changes, open an issue.
 
-> **Version 0.2.** `validate()` now returns a rich result object instead of a boolean, and there are new capabilities (`format`, `generate`, metadata) and document types. Upgrading from 0.1.x? See [Migrating from 0.1.x](#migrating-from-01x).
+> **What's new in 0.3.0.** `ie()` and `generateIe()` accept the state as a UF abbreviation (`'SP'`, `'sp'`), `format()` prints card numbers the way they appear on the card (`3782 822463 10005` for Amex), and there are generators for test card numbers, PIX keys and certidão numbers: `generateCartao()`, `generatePix()` and `generateCertidao()`. In TypeScript, a non-string input now returns `invalid_format` instead of throwing. Upgrading from 0.1.x? See [Migrating from 0.1.x](#migrating-from-01x).
 
 ## Features
 
@@ -157,7 +157,7 @@ Identum::cpf('529.982.247-25')->strip();   // '52998224725'
 Identum::cartao('378282246310005')->format(); // '3782 822463 10005' (Amex 4-6-5)
 
 // Generate valid documents for tests
-Identum::generateCpf();                     // e.g. '76502099010'
+Identum::generateCpf();                     // e.g. '70815902921'
 Identum::generateCnpj(formatted: true);     // e.g. '12.345.678/0001-95'
 ```
 
@@ -214,7 +214,7 @@ Identum.cpf('529.982.247-25').strip(); // '52998224725'
 Identum.cartao('4111111111111111').format(); // '4111 1111 1111 1111'
 
 // Generate valid documents for tests
-Identum.generateCpf(); // e.g. '76502099010'
+Identum.generateCpf(); // e.g. '70815902921'
 Identum.generateCnpj(true); // e.g. '12.345.678/0001-95'
 ```
 
