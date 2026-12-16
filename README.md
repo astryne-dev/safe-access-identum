@@ -246,7 +246,7 @@ validate() → {
 
 In JavaScript, a value that is not a string (`null`, `undefined`, a number, an object) is reported as `invalid_format` instead of throwing a `TypeError`, so form bodies and parsed JSON can be passed in as they are. In PHP, the `string` parameter type rejects such values before the library runs.
 
-**Generators** — one per type on the facade: `generateCpf()`, `generateCnpj()`, `generateCnh()`, `generateCep()`, `generateCns()`, `generatePis()`, `generateIe(state)`, `generateRenavam()`, `generatePlaca()`, `generateTituloEleitor()`. They return unmasked values by default; pass `formatted: true` (PHP) / `true` (TS) where a mask exists. Every generated value passes its own validator.
+**Generators** — one per type on the facade: `generateCpf()`, `generateCnpj()`, `generateCnh()`, `generateCep()`, `generateCns()`, `generatePis()`, `generateIe(state)`, `generateRenavam()`, `generatePlaca()`, `generateTituloEleitor()`, `generateCartao(brand)`, `generatePix(type)`, `generateCertidao()`. They return unmasked values by default; pass `formatted: true` (PHP) / `true` (TS) where a mask exists. Every generated value passes its own validator. `generateCartao()` takes `'visa'` (default), `'mastercard'`, `'amex'`, `'elo'` or `'hipercard'` and returns a Luhn-valid number whose BIN is detected as that brand. `generatePix()` takes `'evp'` (default, a random UUID), `'cpf'`, `'cnpj'`, `'email'` (at `example.com`) or `'phone'` (`+55` mobile). All of them are test fixtures, not real cards, keys or records.
 
 ## Supported documents
 

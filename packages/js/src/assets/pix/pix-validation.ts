@@ -3,8 +3,10 @@ import { ReasonCode } from '../../contracts/reason-code.js';
 import { documentMeta, type DocumentMeta } from '../../contracts/validation-result.js';
 import { CPFValidation } from '../cpf/cpf-validation.js';
 import { CNPJValidation } from '../cnpj/cnpj-validation.js';
+import { randomInt, randomDigits } from '../../contracts/random.js';
 
-type PixKeyType = 'cpf' | 'cnpj' | 'email' | 'phone' | 'evp';
+/** The five PIX key types (BACEN DICT). */
+export type PixKeyType = 'cpf' | 'cnpj' | 'email' | 'phone' | 'evp';
 
 const EVP = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // E.164: '+' then up to 15 digits total (leading digit is non-zero).
@@ -23,6 +25,41 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export class PixValidation extends AbstractValidatableDocument {
     protected documentName(): string {
         return 'pix';
+    }
+
+    /**
+     * Generates a valid PIX key of the given type (a random key by default).
+     *
+     * CPF and CNPJ keys are unmasked; the e-mail uses the reserved `example.com`
+     * domain; the phone is a Brazilian mobile in E.164 (`+55` + area code + 9
+     * digits). For fixtures only: none of them is registered in the DICT.
+     *
+     * @throws {RangeError} When `type` is not one of the {@link PixKeyType} values.
+     */
+    static generate(type: PixKeyType = 'evp'): string {
+        switch (type) {
+            case 'cpf':
+                return CPFValidation.generate();
+            case 'cnpj':
+                return CNPJValidation.generate();
+            case 'email':
+                return `pix${randomDigits(8)}@example.com`;
+            case 'phone':
+                return `+55${randomInt(1, 9)}${randomInt(1, 9)}9${randomDigits(8)}`;
+            case 'evp':
+                return PixValidation.randomUuid();
+            default:
+                throw new RangeError(`Unknown PIX key type: ${String(type)}`);
+        }
+    }
+
+    /** A random version-4 UUID in lower case. */
+    private static randomUuid(): string {
+        const hex = (count: number): string =>
+            Array.from({ length: count }, () => randomInt(0, 15).toString(16)).join('');
+        const variant = '89ab'[randomInt(0, 3)];
+
+        return `${hex(8)}-${hex(4)}-4${hex(3)}-${variant}${hex(3)}-${hex(12)}`;
     }
 
     /** PIX keys are not digit-only; keep the trimmed value verbatim. */

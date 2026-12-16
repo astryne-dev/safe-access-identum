@@ -9,8 +9,10 @@ import { RenavamValidation } from './assets/renavam/renavam-validation.js';
 import { PlateMercosulValidation } from './assets/plate/plate-mercosul-validation.js';
 import { VoterTitleValidation } from './assets/voter/voter-title-validation.js';
 import { CartaoValidation } from './assets/cartao/cartao-validation.js';
+import type { CardBrand } from './assets/cartao/cartao-validation.js';
 import { CertidaoValidation } from './assets/certidao/certidao-validation.js';
 import { PixValidation } from './assets/pix/pix-validation.js';
+import type { PixKeyType } from './assets/pix/pix-validation.js';
 import type { StateInput } from './assets/ie/state-enum.js';
 
 /**
@@ -53,6 +55,11 @@ export class Identum {
         return new CartaoValidation(document);
     }
 
+    /** Generates a test card number of the given brand (Visa by default, unmasked by default). */
+    static generateCartao(brand: CardBrand = 'visa', formatted = false): string {
+        return CartaoValidation.generate(brand, formatted);
+    }
+
     static cep(document: string): CEPValidation {
         return new CEPValidation(document);
     }
@@ -64,6 +71,11 @@ export class Identum {
 
     static certidao(document: string): CertidaoValidation {
         return new CertidaoValidation(document);
+    }
+
+    /** Generates a valid 32-digit civil registry matrícula. */
+    static generateCertidao(): string {
+        return CertidaoValidation.generate();
     }
 
     static cns(document: string): CNSValidation {
@@ -86,6 +98,11 @@ export class Identum {
 
     static pix(key: string): PixValidation {
         return new PixValidation(key);
+    }
+
+    /** Generates a valid PIX key of the given type (a random key by default). */
+    static generatePix(type: PixKeyType = 'evp'): string {
+        return PixValidation.generate(type);
     }
 
     /** Validates an IE for a state given as IBGE code or UF abbreviation (`'SP'`). */

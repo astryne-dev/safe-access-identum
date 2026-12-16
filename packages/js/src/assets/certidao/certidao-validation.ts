@@ -1,6 +1,7 @@
 import { AbstractValidatableDocument } from '../../contracts/abstract-validatable-document.js';
 import { ReasonCode } from '../../contracts/reason-code.js';
 import { documentMeta, type DocumentMeta } from '../../contracts/validation-result.js';
+import { randomInt, randomDigits } from '../../contracts/random.js';
 
 /** Book-type digit (position 15) → certificate kind. */
 const BOOK_TYPES: Record<string, string> = {
@@ -26,6 +27,29 @@ const BOOK_TYPES: Record<string, string> = {
 export class CertidaoValidation extends AbstractValidatableDocument {
     protected documentName(): string {
         return 'certidao';
+    }
+
+    /**
+     * Generates a valid 32-digit matrícula: random serventia code, acervo 01,
+     * RCPN 55, a year from 1976 to 2025, one of the book types in
+     * {@link BOOK_TYPES}, random book, sheet and term, then both check digits.
+     * For fixtures only: it does not point to a real record.
+     */
+    static generate(): string {
+        const bookTypes = Object.keys(BOOK_TYPES);
+        const base =
+            randomDigits(6) +
+            '01' +
+            '55' +
+            String(randomInt(1976, 2025)) +
+            bookTypes[randomInt(0, bookTypes.length - 1)] +
+            randomDigits(5) +
+            randomDigits(3) +
+            randomDigits(7);
+        const d1 = CertidaoValidation.checkDigit(base, 31);
+        const d2 = CertidaoValidation.checkDigit(base + d1, 32);
+
+        return `${base}${d1}${d2}`;
     }
 
     protected doValidate(): ReasonCode | null {

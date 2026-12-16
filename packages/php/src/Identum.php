@@ -69,6 +69,16 @@ final class Identum
         return new CartaoValidation($document);
     }
 
+    /**
+     * Generates a test card number of the given brand (Visa by default, unmasked by default).
+     *
+     * @param 'visa'|'mastercard'|'amex'|'elo'|'hipercard' $brand
+     */
+    public static function generateCartao(string $brand = 'visa', bool $formatted = false): string
+    {
+        return CartaoValidation::generate($brand, $formatted);
+    }
+
     public static function cep(string $document): CEPValidation
     {
         return new CEPValidation($document);
@@ -83,6 +93,12 @@ final class Identum
     public static function certidao(string $document): CertidaoValidation
     {
         return new CertidaoValidation($document);
+    }
+
+    /** Generates a valid 32-digit civil registry matrícula. */
+    public static function generateCertidao(): string
+    {
+        return CertidaoValidation::generate();
     }
 
     public static function cns(string $document): CNSValidation
@@ -110,6 +126,16 @@ final class Identum
     public static function pix(string $key): PixValidation
     {
         return new PixValidation($key);
+    }
+
+    /**
+     * Generates a valid PIX key of the given type (a random key by default).
+     *
+     * @param string $type One of 'cpf', 'cnpj', 'email', 'phone' or 'evp'.
+     */
+    public static function generatePix(string $type = 'evp'): string
+    {
+        return PixValidation::generate($type);
     }
 
     /** Validates an IE for a state given as IBGE code or UF abbreviation (`'SP'`). */

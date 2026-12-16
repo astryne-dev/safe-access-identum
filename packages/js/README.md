@@ -155,7 +155,7 @@ All validator classes share the same fluent interface after construction:
 
 A value that is not a string (`null`, `undefined`, a number, an object) is reported as `invalid_format` instead of throwing a `TypeError`, so form bodies and parsed JSON can be passed in as they are. `raw()`, `strip()` and `format()` return `''` for it.
 
-**Generators** — one per type on the facade: `generateCpf()`, `generateCnpj()`, `generateCnh()`, `generateCep()`, `generateCns()`, `generatePis()`, `generateIe(state)`, `generateRenavam()`, `generatePlaca()`, `generateTituloEleitor()`. Unmasked by default; pass `true` where a mask exists.
+**Generators** — one per type on the facade: `generateCpf()`, `generateCnpj()`, `generateCnh()`, `generateCep()`, `generateCns()`, `generatePis()`, `generateIe(state)`, `generateRenavam()`, `generatePlaca()`, `generateTituloEleitor()`, `generateCartao(brand)`, `generatePix(type)`, `generateCertidao()`. Unmasked by default; pass `true` where a mask exists. `generateCartao()` takes `'visa'` (default), `'mastercard'`, `'amex'`, `'elo'` or `'hipercard'` and returns a Luhn-valid number whose BIN is detected as that brand. `generatePix()` takes `'evp'` (default, a random UUID), `'cpf'`, `'cnpj'`, `'email'` (at `example.com`) or `'phone'` (`+55` mobile). All of them are test fixtures, not real cards, keys or records.
 
 ## Supported documents
 
