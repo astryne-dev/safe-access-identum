@@ -56,9 +56,17 @@ export abstract class AbstractValidatableDocument implements ValidatableDocument
     protected readonly _raw: string;
     protected _denyList: string[] = [];
     protected _allowList: string[] = [];
+    private readonly _isString: boolean;
 
+    /**
+     * @param value The document as typed. Plain JavaScript callers may pass a
+     *   value that is not a string (`null`, `undefined`, a number, an object);
+     *   it is kept as an empty raw value and always reported as `invalid_format`
+     *   instead of throwing a TypeError.
+     */
     constructor(value: string) {
-        this._raw = value;
+        this._isString = typeof value === 'string';
+        this._raw = this._isString ? value : '';
     }
 
     raw(): string {
@@ -102,6 +110,11 @@ export abstract class AbstractValidatableDocument implements ValidatableDocument
 
     validate(): ValidationResult {
         const normalized = this.sanitize(this._raw);
+
+        // A non-string input is never a document, whatever the lists say.
+        if (!this._isString) {
+            return { valid: false, reason: Reason.InvalidFormat, normalized, meta: null };
+        }
 
         // Allow list wins over everything, including the checksum. The value was
         // force-accepted by the caller, not proven to be a well-formed document,
@@ -183,12 +196,16 @@ export abstract class AbstractValidatableDocument implements ValidatableDocument
     /** Deny-list comparison is format-agnostic: both sides are sanitized first. */
     protected isDenied(value: string): boolean {
         const target = this.sanitize(value);
-        return this._denyList.some((entry) => this.sanitize(entry) === target);
+        return this._denyList.some(
+            (entry) => typeof entry === 'string' && this.sanitize(entry) === target,
+        );
     }
 
     /** Allow-list comparison is format-agnostic: both sides are sanitized first. */
     protected isAllowed(value: string): boolean {
         const target = this.sanitize(value);
-        return this._allowList.some((entry) => this.sanitize(entry) === target);
+        return this._allowList.some(
+            (entry) => typeof entry === 'string' && this.sanitize(entry) === target,
+        );
     }
 }
