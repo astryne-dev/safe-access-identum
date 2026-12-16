@@ -73,12 +73,23 @@ const documents: Record<string, Doc> = {
         make: (v) => Identum.tituloEleitor(v),
         generate: () => Identum.generateTituloEleitor(),
     },
-    cartao: { label: 'Payment card', sample: '4111111111111111', make: (v) => Identum.cartao(v) },
-    pix: { label: 'PIX key', sample: 'pix@bcb.gov.br', make: (v) => Identum.pix(v) },
+    cartao: {
+        label: 'Payment card',
+        sample: '4111111111111111',
+        make: (v) => Identum.cartao(v),
+        generate: () => Identum.generateCartao('visa', true),
+    },
+    pix: {
+        label: 'PIX key',
+        sample: 'pix@bcb.gov.br',
+        make: (v) => Identum.pix(v),
+        generate: () => Identum.generatePix(),
+    },
     certidao: {
         label: 'Certificate',
         sample: '00188301551987100018050000056665',
         make: (v) => Identum.certidao(v),
+        generate: () => Identum.generateCertidao(),
     },
 };
 

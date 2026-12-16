@@ -60,6 +60,8 @@ When a value fails, `reason` holds one stable `snake_case` code. The codes never
 | `known_invalid`   | A sequence that is never issued, such as `111.111.111-11`.      |
 | `denied`          | The value is on the [deny list](#allow-and-deny-lists).         |
 
+In TypeScript, a value that is not a string, such as `null`, `undefined`, a number or an object, fails with `invalid_format` instead of throwing, so a form body or parsed JSON can be passed in as it is. In PHP the `string` parameter type rejects such values before the library runs.
+
 When more than one could apply, the validator reports the first in this order: `invalid_format`, `wrong_length`, `bad_check_digit`, `unknown_uf`, `known_invalid`, `denied`.
 
 In PHP `reason` is the `SafeAccess\Identum\Contracts\ReasonCode` enum, whose `->value` is the code. In TypeScript it is the string itself, and the `ReasonCode` constant gives you named references such as `ReasonCode.BadCheckDigit`.
