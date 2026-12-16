@@ -1,6 +1,6 @@
 {
     "name": "safeaccess/identum",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "Brazilian document validation library (CPF, CNPJ, CEP, CNH, CNS, PIS, IE, RENAVAM, Voter Title, Mercosul Plate, Payment Card, PIX key, Certificate)",
     "type": "library",
     "license": "MIT",
