@@ -35,3 +35,39 @@ export const StateEnum = {
 } as const;
 
 export type StateCode = (typeof StateEnum)[keyof typeof StateEnum];
+
+/** Two-letter UF abbreviation of a Brazilian state (e.g., `'SP'`). */
+export type StateUf = keyof typeof StateEnum;
+
+/**
+ * A state as {@link IEValidation} accepts it: the IBGE code (`35`,
+ * `StateEnum.SP`) or the UF abbreviation in any case (`'SP'`, `'sp'`).
+ */
+// `string & {}` keeps editor suggestions for the UF literals while still
+// accepting lower-case or padded input at runtime.
+export type StateInput = StateCode | StateUf | number | (string & {});
+
+/**
+ * Resolves a {@link StateInput} to its IBGE code.
+ *
+ * Strings are trimmed; a string of digits is read as the IBGE code, anything
+ * else as a UF abbreviation in any case. Returns `NaN` for an unknown UF, which
+ * no rule is registered under.
+ *
+ * @internal
+ */
+export function toStateCode(state: StateInput): number {
+    if (typeof state === 'number') {
+        return state;
+    }
+
+    const value = state.trim();
+
+    if (/^[0-9]+$/.test(value)) {
+        return Number(value);
+    }
+
+    const uf = value.toUpperCase();
+
+    return Object.hasOwn(StateEnum, uf) ? StateEnum[uf as StateUf] : Number.NaN;
+}

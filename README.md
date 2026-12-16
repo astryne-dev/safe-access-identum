@@ -272,6 +272,7 @@ use SafeAccess\Identum\Assets\IE\StateEnum;
 Identum::ie('153189458', StateEnum::BA)->isValid();   // true — Mod-10/11 dual
 Identum::ie('7908930932562', StateEnum::MG)->isValid(); // true — Mod-10 + Mod-11
 Identum::ie('P199163724045', StateEnum::SP)->isValid(); // true — rural (P prefix)
+Identum::ie('343173196450', 'sp')->isValid();            // true — UF abbreviation
 ```
 
 ```typescript
@@ -280,7 +281,10 @@ import { Identum, StateEnum } from '@safeaccess/identum';
 Identum.ie('153189458', StateEnum.BA).isValid(); // true
 Identum.ie('7908930932562', StateEnum.MG).isValid(); // true
 Identum.ie('P199163724045', StateEnum.SP).isValid(); // true
+Identum.ie('343173196450', 'sp').isValid(); // true — UF abbreviation
 ```
+
+The state can also be the UF abbreviation in any case (`'SP'`, `'sp'`) or the IBGE code as a number or a string (`35`, `'35'`). Anything else throws `InvalidStateRuleException` with reason `unknown_uf`. `generateIe()` takes the same forms.
 
 All 27 states are tested with valid inputs, invalid checksums, wrong lengths, wrong prefixes, and modulus edge cases.
 

@@ -713,4 +713,46 @@ describe(IEValidation.name, () => {
             ).toThrow(ValidationException);
         });
     });
+
+    describe('state given as a UF abbreviation or a string of digits', () => {
+        for (const [uf, code] of Object.entries(StateEnum)) {
+            it(`reads '${uf}', '${uf.toLowerCase()}' and '${code}' as ${uf}`, () => {
+                const value = IEValidation.generate(code);
+
+                for (const state of [uf, uf.toLowerCase(), ` ${uf} `, String(code)]) {
+                    const result = new IEValidation(value, state).validate();
+                    expect(result.valid).toBe(true);
+                    expect(result.meta?.uf).toBe(uf);
+                }
+            });
+        }
+
+        it('generates for a state given as UF or digits', () => {
+            expect(new IEValidation(IEValidation.generate('sp'), StateEnum.SP).isValid()).toBe(
+                true,
+            );
+            expect(new IEValidation(IEValidation.generate('31'), StateEnum.MG).isValid()).toBe(
+                true,
+            );
+        });
+
+        it.each([
+            'XX',
+            '',
+            '  ',
+            'S P',
+            'SP1',
+            '99',
+            '0x23',
+            '5e1',
+            'constructor',
+            '__proto__',
+            'toString',
+        ])('rejects the state %j', (state) => {
+            expect(() => new IEValidation('343173196450', state)).toThrow(
+                InvalidStateRuleException,
+            );
+            expect(() => IEValidation.generate(state)).toThrow(InvalidStateRuleException);
+        });
+    });
 });

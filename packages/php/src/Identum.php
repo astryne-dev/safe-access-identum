@@ -112,13 +112,14 @@ final class Identum
         return new PixValidation($key);
     }
 
-    public static function ie(string $document, StateEnum|int $state): IEValidation
+    /** Validates an IE for a state given as IBGE code or UF abbreviation (`'SP'`). */
+    public static function ie(string $document, StateEnum|int|string $state): IEValidation
     {
         return new IEValidation($document, $state);
     }
 
     /** Generates a valid IE for the given state (unmasked). */
-    public static function generateIe(StateEnum|int $state): string
+    public static function generateIe(StateEnum|int|string $state): string
     {
         return IEValidation::generate($state);
     }

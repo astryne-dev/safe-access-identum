@@ -18,7 +18,7 @@ export { PixValidation } from './assets/pix/pix-validation.js';
 
 // IE
 export { StateEnum } from './assets/ie/state-enum.js';
-export type { StateCode } from './assets/ie/state-enum.js';
+export type { StateCode, StateInput, StateUf } from './assets/ie/state-enum.js';
 
 // Contracts
 export { AbstractValidatableDocument } from './contracts/abstract-validatable-document.js';

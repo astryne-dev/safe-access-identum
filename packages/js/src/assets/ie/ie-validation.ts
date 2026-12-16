@@ -3,8 +3,8 @@ import { ReasonCode } from '../../contracts/reason-code.js';
 import { documentMeta, type DocumentMeta } from '../../contracts/validation-result.js';
 import { randomInt, randomDigits } from '../../contracts/random.js';
 import { InvalidStateRuleException } from '../../exceptions/invalid-state-rule-exception.js';
-import { StateEnum } from './state-enum.js';
-import type { StateCode } from './state-enum.js';
+import { StateEnum, toStateCode } from './state-enum.js';
+import type { StateInput } from './state-enum.js';
 import type { AbstractStateRule } from './abstract-state-rule.js';
 import { RoRule } from './rules/ro-rule.js';
 import { AcRule } from './rules/ac-rule.js';
@@ -116,11 +116,17 @@ const GENERATE_PREFIXES: Record<number, string> = {
 
 export class IEValidation extends AbstractValidatableDocumentRules {
     private rule!: AbstractStateRule;
-    private readonly state: StateCode | number;
+    private readonly state: number;
 
-    constructor(value: string, state: StateCode | number) {
+    /**
+     * @param value The IE number, masked or not.
+     * @param state The IBGE code (`35`, `StateEnum.SP`) or the UF abbreviation
+     *   in any case (`'SP'`, `'sp'`).
+     * @throws {@link InvalidStateRuleException} When the state is not a Brazilian UF.
+     */
+    constructor(value: string, state: StateInput) {
         super(value);
-        this.state = state;
+        this.state = toStateCode(state);
         this.doRule();
     }
 
@@ -134,19 +140,20 @@ export class IEValidation extends AbstractValidatableDocumentRules {
      * Intended for tests/fixtures, not a hot path. States with 13-digit formats
      * (AC, DF) have a sparser valid space and can take longer.
      */
-    static generate(state: StateCode | number): string {
-        const lengths = GENERATE_LENGTHS[state];
+    static generate(state: StateInput): string {
+        const code = toStateCode(state);
+        const lengths = GENERATE_LENGTHS[code];
         if (!lengths) {
             throw new InvalidStateRuleException('ie', '');
         }
 
-        const prefix = GENERATE_PREFIXES[state] ?? '';
+        const prefix = GENERATE_PREFIXES[code] ?? '';
 
         for (let attempt = 0; attempt < 100000; attempt++) {
             const length = lengths[randomInt(0, lengths.length - 1)];
             const candidate = randomDigits(length, prefix);
 
-            if (new IEValidation(candidate, state).validate().valid) {
+            if (new IEValidation(candidate, code).validate().valid) {
                 return candidate;
             }
         }
