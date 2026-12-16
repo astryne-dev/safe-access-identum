@@ -33,6 +33,56 @@ final class PixValidation extends AbstractValidatableDocument
         return 'pix';
     }
 
+    /**
+     * Generates a valid PIX key of the given type (a random key by default).
+     *
+     * CPF and CNPJ keys are unmasked; the e-mail uses the reserved `example.com`
+     * domain; the phone is a Brazilian mobile in E.164 (`+55` + area code + 9
+     * digits). For fixtures only: none of them is registered in the DICT.
+     *
+     * @param string $type One of 'cpf', 'cnpj', 'email', 'phone' or 'evp'.
+     *
+     * @throws \InvalidArgumentException When $type is not one of the five key types.
+     */
+    public static function generate(string $type = 'evp'): string
+    {
+        return match ($type) {
+            'cpf' => CPFValidation::generate(),
+            'cnpj' => CNPJValidation::generate(),
+            'email' => 'pix' . self::randomDigits(8) . '@example.com',
+            'phone' => '+55' . random_int(1, 9) . random_int(1, 9) . '9' . self::randomDigits(8),
+            'evp' => self::randomUuid(),
+            default => throw new \InvalidArgumentException("Unknown PIX key type: {$type}"),
+        };
+    }
+
+    /** A string of $length random digits. */
+    private static function randomDigits(int $length): string
+    {
+        $out = '';
+        for ($i = 0; $i < $length; $i++) {
+            $out .= random_int(0, 9);
+        }
+
+        return $out;
+    }
+
+    /** A random version-4 UUID in lower case. */
+    private static function randomUuid(): string
+    {
+        $hex = static function (int $count): string {
+            $out = '';
+            for ($i = 0; $i < $count; $i++) {
+                $out .= dechex(random_int(0, 15));
+            }
+
+            return $out;
+        };
+        $variant = '89ab'[random_int(0, 3)];
+
+        return $hex(8) . '-' . $hex(4) . '-4' . $hex(3) . '-' . $variant . $hex(3) . '-' . $hex(12);
+    }
+
     /** PIX keys are not digit-only; keep the trimmed value verbatim. */
     protected function sanitize(string $value): string
     {

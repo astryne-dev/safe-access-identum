@@ -19,6 +19,8 @@ export { PixValidation } from './assets/pix/pix-validation.js';
 // IE
 export { StateEnum } from './assets/ie/state-enum.js';
 export type { StateCode, StateInput, StateUf } from './assets/ie/state-enum.js';
+export type { CardBrand } from './assets/cartao/cartao-validation.js';
+export type { PixKeyType } from './assets/pix/pix-validation.js';
 
 // Contracts
 export { AbstractValidatableDocument } from './contracts/abstract-validatable-document.js';

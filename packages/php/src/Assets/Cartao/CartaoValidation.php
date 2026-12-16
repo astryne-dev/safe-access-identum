@@ -46,9 +46,54 @@ final class CartaoValidation extends AbstractValidatableDocument
         ['mastercard', ['/^(5[1-5]|222[1-9]|22[3-9]\d|2[3-6]\d{2}|27[01]\d|2720)/']],
     ];
 
+    /**
+     * Generator layout per brand: BIN prefixes and the total length. The prefixes
+     * are picked so the BIN rules above always detect the intended brand (no Visa
+     * prefix overlaps an Elo range, and no prefix is a single repeated digit).
+     *
+     * @var array<string, array{list<string>, int}>
+     */
+    private const GENERATE_BRANDS = [
+        'visa' => [['47', '48', '49'], 16],
+        'mastercard' => [['51', '52', '53', '54'], 16],
+        'amex' => [['34', '37'], 15],
+        'elo' => [['636368', '504175', '627780'], 16],
+        'hipercard' => [['606282', '637095'], 16],
+    ];
+
     protected function documentName(): string
     {
         return 'cartao';
+    }
+
+    /**
+     * Generates a test card number that passes Luhn and whose BIN is detected
+     * as $brand (unmasked by default). For fixtures only: it is not a real card.
+     *
+     * @param 'visa'|'mastercard'|'amex'|'elo'|'hipercard' $brand
+     *
+     * @throws \InvalidArgumentException When $brand is not one of the supported brands.
+     */
+    public static function generate(string $brand = 'visa', bool $formatted = false): string
+    {
+        if (!array_key_exists($brand, self::GENERATE_BRANDS)) {
+            throw new \InvalidArgumentException("Unknown card brand: {$brand}");
+        }
+
+        [$prefixes, $length] = self::GENERATE_BRANDS[$brand];
+        $body = $prefixes[random_int(0, count($prefixes) - 1)];
+        for ($i = strlen($body); $i < $length - 1; $i++) {
+            $body .= random_int(0, 9);
+        }
+        $value = $body . self::luhnDigit($body);
+
+        return $formatted ? (new self($value))->format() : $value;
+    }
+
+    /** The check digit that makes $body followed by it pass Luhn. */
+    private static function luhnDigit(string $body): int
+    {
+        return (10 - (self::luhnSum($body, true) % 10)) % 10;
     }
 
     protected function doValidate(): ?ReasonCode
@@ -73,8 +118,17 @@ final class CartaoValidation extends AbstractValidatableDocument
     /** Standard Luhn (Mod-10): double every 2nd digit from the right, sum, % 10 == 0. */
     private static function luhnValid(string $digits): bool
     {
+        return self::luhnSum($digits, false) % 10 === 0;
+    }
+
+    /**
+     * Luhn weighted sum from the rightmost digit. $doubleFirst is true when the
+     * check digit is not part of $digits yet (it would be the undoubled one).
+     */
+    private static function luhnSum(string $digits, bool $doubleFirst): int
+    {
         $sum = 0;
-        $double = false;
+        $double = $doubleFirst;
         for ($i = strlen($digits) - 1; $i >= 0; $i--) {
             $d = (int) $digits[$i];
             if ($double) {
@@ -87,7 +141,7 @@ final class CartaoValidation extends AbstractValidatableDocument
             $double = !$double;
         }
 
-        return $sum % 10 === 0;
+        return $sum;
     }
 
     /**

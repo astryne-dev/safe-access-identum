@@ -38,6 +38,40 @@ final class CertidaoValidation extends AbstractValidatableDocument
         return 'certidao';
     }
 
+    /**
+     * Generates a valid 32-digit matrícula: random serventia code, acervo 01,
+     * RCPN 55, a year from 1976 to 2025, one of the book types in
+     * {@see BOOK_TYPES}, random book, sheet and term, then both check digits.
+     * For fixtures only: it does not point to a real record.
+     */
+    public static function generate(): string
+    {
+        $bookTypes = array_keys(self::BOOK_TYPES);
+        $base = self::randomDigits(6)
+            . '01'
+            . '55'
+            . random_int(1976, 2025)
+            . $bookTypes[random_int(0, count($bookTypes) - 1)]
+            . self::randomDigits(5)
+            . self::randomDigits(3)
+            . self::randomDigits(7);
+        $d1 = self::checkDigit($base, 31);
+        $d2 = self::checkDigit($base . $d1, 32);
+
+        return $base . $d1 . $d2;
+    }
+
+    /** A string of $length random digits. */
+    private static function randomDigits(int $length): string
+    {
+        $out = '';
+        for ($i = 0; $i < $length; $i++) {
+            $out .= random_int(0, 9);
+        }
+
+        return $out;
+    }
+
     protected function doValidate(): ?ReasonCode
     {
         $digits = $this->sanitize($this->raw());

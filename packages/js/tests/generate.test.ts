@@ -61,4 +61,126 @@ describe('Identum generators produce valid documents', () => {
         expect(Identum.generateCns()).toMatch(/^\d{15}$/);
         expect(Identum.generatePis()).toMatch(/^\d{11}$/);
     });
+
+    describe('cartão', () => {
+        const brands = ['visa', 'mastercard', 'amex', 'elo', 'hipercard'] as const;
+
+        for (const brand of brands) {
+            it(`generates ${brand} numbers detected as ${brand} (50 samples)`, () => {
+                for (let i = 0; i < 50; i++) {
+                    const result = Identum.cartao(Identum.generateCartao(brand)).validate();
+                    expect(result.valid).toBe(true);
+                    expect(result.meta?.brand).toBe(brand);
+                }
+            });
+        }
+
+        it('generates Visa by default, unmasked', () => {
+            const value = Identum.generateCartao();
+            expect(value).toMatch(/^4[789]\d{14}$/);
+            expect(Identum.cartao(value).validate().meta?.brand).toBe('visa');
+        });
+
+        it('uses every BIN prefix of the brand, at the brand length', () => {
+            const expected: Record<string, [string[], number]> = {
+                visa: [['47', '48', '49'], 16],
+                mastercard: [['51', '52', '53', '54'], 16],
+                amex: [['34', '37'], 15],
+                elo: [['504175', '627780', '636368'], 16],
+                hipercard: [['606282', '637095'], 16],
+            };
+
+            for (const [brand, [prefixes, length]] of Object.entries(expected)) {
+                const seen = new Set<string>();
+                for (let i = 0; i < 300; i++) {
+                    const value = Identum.generateCartao(brand as 'visa');
+                    expect(value).toHaveLength(length);
+                    seen.add(prefixes.find((prefix) => value.startsWith(prefix)) ?? value);
+                }
+                expect([...seen].sort()).toEqual(prefixes);
+            }
+        });
+
+        it('computes the check digit for every possible remainder', () => {
+            const digits = new Set<string>();
+            for (let i = 0; i < 400; i++) {
+                digits.add(Identum.generateCartao().slice(-1));
+            }
+            expect(digits.size).toBe(10);
+        });
+
+        it('honors the formatted flag', () => {
+            expect(Identum.generateCartao('visa', true)).toMatch(/^\d{4} \d{4} \d{4} \d{4}$/);
+            expect(Identum.generateCartao('amex', true)).toMatch(/^3[47]\d{2} \d{6} \d{5}$/);
+        });
+
+        it('throws a RangeError for an unknown brand', () => {
+            expect(() => Identum.generateCartao('discover' as 'visa')).toThrow(
+                new RangeError('Unknown card brand: discover'),
+            );
+            expect(() => Identum.generateCartao('toString' as 'visa')).toThrow(RangeError);
+        });
+    });
+
+    describe('PIX', () => {
+        const types = ['cpf', 'cnpj', 'email', 'phone', 'evp'] as const;
+
+        for (const type of types) {
+            it(`generates valid ${type} keys detected as ${type} (50 samples)`, () => {
+                for (let i = 0; i < 50; i++) {
+                    const result = Identum.pix(Identum.generatePix(type)).validate();
+                    expect(result.valid).toBe(true);
+                    expect(result.meta?.keyType).toBe(type);
+                }
+            });
+        }
+
+        it('generates a lower-case version-4 UUID by default', () => {
+            for (let i = 0; i < 50; i++) {
+                expect(Identum.generatePix()).toMatch(
+                    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+                );
+            }
+        });
+
+        it('uses the documented shapes', () => {
+            expect(Identum.generatePix('cpf')).toMatch(/^\d{11}$/);
+            expect(Identum.generatePix('cnpj')).toMatch(/^\d{14}$/);
+            expect(Identum.generatePix('email')).toMatch(/^pix\d{8}@example\.com$/);
+            expect(Identum.generatePix('phone')).toMatch(/^\+55[1-9]{2}9\d{8}$/);
+        });
+
+        it('covers every UUID variant digit', () => {
+            const variants = new Set<string>();
+            for (let i = 0; i < 400; i++) {
+                variants.add(Identum.generatePix('evp')[19]);
+            }
+            expect([...variants].sort()).toEqual(['8', '9', 'a', 'b']);
+        });
+
+        it('throws a RangeError for an unknown type', () => {
+            expect(() => Identum.generatePix('iban' as 'evp')).toThrow(
+                new RangeError('Unknown PIX key type: iban'),
+            );
+        });
+    });
+
+    describe('certidão', () => {
+        it('generates valid matrículas (50 samples)', () => {
+            for (let i = 0; i < 50; i++) {
+                expect(Identum.certidao(Identum.generateCertidao()).isValid()).toBe(true);
+            }
+        });
+
+        it('uses acervo 01, RCPN 55, a year from 1976 to 2025 and a known book type', () => {
+            for (let i = 0; i < 50; i++) {
+                const value = Identum.generateCertidao();
+                expect(value).toMatch(/^\d{6}0155(19[7-9]\d|20[0-2]\d)[123457]\d{17}$/);
+                const year = Number(value.slice(10, 14));
+                expect(year).toBeGreaterThanOrEqual(1976);
+                expect(year).toBeLessThanOrEqual(2025);
+                expect(Identum.certidao(value).validate().meta?.type).not.toBeNull();
+            }
+        });
+    });
 });

@@ -1,6 +1,7 @@
 import { AbstractValidatableDocument } from '../../contracts/abstract-validatable-document.js';
 import { ReasonCode } from '../../contracts/reason-code.js';
 import { documentMeta, type DocumentMeta } from '../../contracts/validation-result.js';
+import { randomInt, randomDigits } from '../../contracts/random.js';
 
 /**
  * Brand detection by BIN, evaluated in order. Elo/Hipercard come before
@@ -27,6 +28,22 @@ const BRAND_RULES: Array<[string, RegExp[]]> = [
     ['mastercard', [/^(5[1-5]|222[1-9]|22[3-9]\d|2[3-6]\d{2}|27[01]\d|2720)/]],
 ];
 
+/** Card brands that {@link CartaoValidation.generate} can produce. */
+export type CardBrand = 'visa' | 'mastercard' | 'amex' | 'elo' | 'hipercard';
+
+/**
+ * Generator layout per brand: BIN prefixes and the total length. The prefixes
+ * are picked so the BIN rules above always detect the intended brand (no Visa
+ * prefix overlaps an Elo range, and no prefix is a single repeated digit).
+ */
+const GENERATE_BRANDS: Record<CardBrand, { prefixes: string[]; length: number }> = {
+    visa: { prefixes: ['47', '48', '49'], length: 16 },
+    mastercard: { prefixes: ['51', '52', '53', '54'], length: 16 },
+    amex: { prefixes: ['34', '37'], length: 15 },
+    elo: { prefixes: ['636368', '504175', '627780'], length: 16 },
+    hipercard: { prefixes: ['606282', '637095'], length: 16 },
+};
+
 /**
  * Validates payment card numbers via the Luhn algorithm (Mod-10, ISO/IEC 7812).
  *
@@ -38,6 +55,29 @@ const BRAND_RULES: Array<[string, RegExp[]]> = [
 export class CartaoValidation extends AbstractValidatableDocument {
     protected documentName(): string {
         return 'cartao';
+    }
+
+    /**
+     * Generates a test card number that passes Luhn and whose BIN is detected
+     * as `brand` (unmasked by default). For fixtures only: it is not a real card.
+     *
+     * @throws {RangeError} When `brand` is not one of the {@link CardBrand} values.
+     */
+    static generate(brand: CardBrand = 'visa', formatted = false): string {
+        if (!Object.hasOwn(GENERATE_BRANDS, brand)) {
+            throw new RangeError(`Unknown card brand: ${String(brand)}`);
+        }
+
+        const { prefixes, length } = GENERATE_BRANDS[brand];
+        const body = randomDigits(length - 1, prefixes[randomInt(0, prefixes.length - 1)]);
+        const value = body + CartaoValidation.luhnDigit(body);
+
+        return formatted ? new CartaoValidation(value).format() : value;
+    }
+
+    /** The check digit that makes `body` followed by it pass Luhn. */
+    private static luhnDigit(body: string): number {
+        return (10 - (CartaoValidation.luhnSum(body, true) % 10)) % 10;
     }
 
     protected doValidate(): ReasonCode | null {
@@ -59,8 +99,16 @@ export class CartaoValidation extends AbstractValidatableDocument {
 
     /** Standard Luhn (Mod-10): double every 2nd digit from the right, sum, % 10 == 0. */
     private static luhnValid(digits: string): boolean {
+        return CartaoValidation.luhnSum(digits, false) % 10 === 0;
+    }
+
+    /**
+     * Luhn weighted sum from the rightmost digit. `doubleFirst` is true when the
+     * check digit is not part of `digits` yet (it would be the undoubled one).
+     */
+    private static luhnSum(digits: string, doubleFirst: boolean): number {
         let sum = 0;
-        let double = false;
+        let double = doubleFirst;
         for (let i = digits.length - 1; i >= 0; i--) {
             let d = Number(digits[i]);
             if (double) {
@@ -70,7 +118,7 @@ export class CartaoValidation extends AbstractValidatableDocument {
             sum += d;
             double = !double;
         }
-        return sum % 10 === 0;
+        return sum;
     }
 
     /**

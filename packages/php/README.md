@@ -141,7 +141,7 @@ All validator classes share the same fluent interface after construction:
 
 **Reason codes** (stable, `snake_case`), in the order they are checked: `invalid_format` → `wrong_length` → `bad_check_digit` → `unknown_uf` → `known_invalid` → `denied`.
 
-**Generators** — one per type on the facade: `generateCpf()`, `generateCnpj()`, `generateCnh()`, `generateCep()`, `generateCns()`, `generatePis()`, `generateIe($state)`, `generateRenavam()`, `generatePlaca()`, `generateTituloEleitor()`. Unmasked by default; pass `formatted: true` where a mask exists.
+**Generators** — one per type on the facade: `generateCpf()`, `generateCnpj()`, `generateCnh()`, `generateCep()`, `generateCns()`, `generatePis()`, `generateIe($state)`, `generateRenavam()`, `generatePlaca()`, `generateTituloEleitor()`, `generateCartao($brand)`, `generatePix($type)`, `generateCertidao()`. Unmasked by default; pass `formatted: true` where a mask exists. `generateCartao()` takes `'visa'` (default), `'mastercard'`, `'amex'`, `'elo'` or `'hipercard'` and returns a Luhn-valid number whose BIN is detected as that brand. `generatePix()` takes `'evp'` (default, a random UUID), `'cpf'`, `'cnpj'`, `'email'` (at `example.com`) or `'phone'` (`+55` mobile). All of them are test fixtures, not real cards, keys or records.
 
 ## Supported documents
 
