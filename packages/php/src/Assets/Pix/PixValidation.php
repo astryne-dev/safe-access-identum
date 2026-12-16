@@ -27,6 +27,14 @@ final class PixValidation extends AbstractValidatableDocument
     private const PHONE = '/^\+[1-9][0-9]\d{1,13}$/';
     // Pragmatic e-mail shape (W3C-ish); DICT caps the length at 77.
     private const EMAIL = '/^[^@\s]+@[^@\s]+\.[^@\s]+$/';
+    // The 67 area codes (DDD) Anatel assigns in Brazil, used by the phone generator.
+    private const DDDS = [
+        '11', '12', '13', '14', '15', '16', '17', '18', '19', '21', '22', '24', '27', '28', '31',
+        '32', '33', '34', '35', '37', '38', '41', '42', '43', '44', '45', '46', '47', '48', '49',
+        '51', '53', '54', '55', '61', '62', '63', '64', '65', '66', '67', '68', '69', '71', '73',
+        '74', '75', '77', '79', '81', '82', '83', '84', '85', '86', '87', '88', '89', '91', '92',
+        '93', '94', '95', '96', '97', '98', '99',
+    ];
 
     protected function documentName(): string
     {
@@ -37,8 +45,8 @@ final class PixValidation extends AbstractValidatableDocument
      * Generates a valid PIX key of the given type (a random key by default).
      *
      * CPF and CNPJ keys are unmasked; the e-mail uses the reserved `example.com`
-     * domain; the phone is a Brazilian mobile in E.164 (`+55` + area code + 9
-     * digits). For fixtures only: none of them is registered in the DICT.
+     * domain; the phone is a Brazilian mobile in E.164 (`+55`, a real area code
+     * and 9 digits starting with 9). For fixtures only: none of them is registered in the DICT.
      *
      * @param string $type One of 'cpf', 'cnpj', 'email', 'phone' or 'evp'.
      *
@@ -50,7 +58,7 @@ final class PixValidation extends AbstractValidatableDocument
             'cpf' => CPFValidation::generate(),
             'cnpj' => CNPJValidation::generate(),
             'email' => 'pix' . self::randomDigits(8) . '@example.com',
-            'phone' => '+55' . random_int(1, 9) . random_int(1, 9) . '9' . self::randomDigits(8),
+            'phone' => '+55' . self::DDDS[random_int(0, count(self::DDDS) - 1)] . '9' . self::randomDigits(8),
             'evp' => self::randomUuid(),
             default => throw new \InvalidArgumentException("Unknown PIX key type: {$type}"),
         };
