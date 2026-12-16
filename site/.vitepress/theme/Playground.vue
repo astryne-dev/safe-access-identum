@@ -45,7 +45,7 @@ const documents: Record<string, Doc> = {
     },
     pis: {
         label: 'PIS/PASEP',
-        sample: '329.9506.158-9',
+        sample: '329.95061.58-9',
         make: (v) => Identum.pis(v),
         generate: () => Identum.generatePis(true),
     },

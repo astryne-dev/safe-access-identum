@@ -57,7 +57,7 @@ Values come unmasked by default. Where a mask exists, pass `formatted: true` in 
 ```php [PHP]
 use SafeAccess\Identum\Assets\IE\StateEnum;
 
-Identum::generateCpf();                  // e.g. '76502099010'
+Identum::generateCpf();                  // e.g. '70815902921'
 Identum::generateCnpj(formatted: true);  // e.g. '12.345.678/0001-95'
 Identum::generateIe(StateEnum::MG);      // a valid 13-digit MG registration
 Identum::generateIe('mt');               // states take the same forms as in ie()
@@ -66,7 +66,7 @@ Identum::generateIe('mt');               // states take the same forms as in ie(
 ```ts [TypeScript]
 import { StateEnum } from '@safeaccess/identum';
 
-Identum.generateCpf(); // e.g. '76502099010'
+Identum.generateCpf(); // e.g. '70815902921'
 Identum.generateCnpj(true); // e.g. '12.345.678/0001-95'
 Identum.generateIe(StateEnum.MG); // a valid 13-digit MG registration
 Identum.generateIe('mt'); // states take the same forms as in ie()
