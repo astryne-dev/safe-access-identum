@@ -315,4 +315,46 @@ describe(IEValidation::class, function () {
         expect(fn () => (new IEValidation('209644419', StateEnum::GO))->denyList(['209644419'])->validateOrFail())
             ->toThrow(ValidationException::class);
     });
+
+    describe('state given as a UF abbreviation or a string of digits', function () {
+        foreach (StateEnum::cases() as $case) {
+            $uf = $case->name;
+            $lower = strtolower($uf);
+            it("reads '{$uf}', '{$lower}' and '{$case->value}' as {$uf}", function () use ($case, $uf, $lower) {
+                $value = IEValidation::generate($case);
+
+                foreach ([$uf, $lower, " {$uf} ", (string) $case->value] as $state) {
+                    $result = (new IEValidation($value, $state))->validate();
+                    expect($result->valid)->toBeTrue();
+                    expect($result->meta?->uf)->toBe($uf);
+                }
+            });
+        }
+
+        it('generates for a state given as UF or digits', function () {
+            expect((new IEValidation(IEValidation::generate('sp'), StateEnum::SP))->isValid())->toBeTrue();
+            expect((new IEValidation(IEValidation::generate('31'), StateEnum::MG))->isValid())->toBeTrue();
+        });
+
+        $unknown = [
+            'XX' => 'XX',
+            'empty' => '',
+            'blank' => '  ',
+            'inner space' => 'S P',
+            'trailing digit' => 'SP1',
+            'unused code' => '99',
+            'hex digits' => '0x23',
+            'exponent' => '5e1',
+            'enum method name' => 'cases',
+        ];
+
+        foreach ($unknown as $label => $state) {
+            it("rejects an unknown state ({$label})", function () use ($state) {
+                expect(fn () => new IEValidation('343173196450', $state))
+                    ->toThrow(InvalidStateRuleException::class);
+                expect(fn () => IEValidation::generate($state))
+                    ->toThrow(InvalidStateRuleException::class);
+            });
+        }
+    });
 });

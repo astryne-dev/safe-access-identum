@@ -11,7 +11,7 @@ import { VoterTitleValidation } from './assets/voter/voter-title-validation.js';
 import { CartaoValidation } from './assets/cartao/cartao-validation.js';
 import { CertidaoValidation } from './assets/certidao/certidao-validation.js';
 import { PixValidation } from './assets/pix/pix-validation.js';
-import type { StateCode } from './assets/ie/state-enum.js';
+import type { StateInput } from './assets/ie/state-enum.js';
 
 /**
  * Main entry point for document validation.
@@ -88,12 +88,13 @@ export class Identum {
         return new PixValidation(key);
     }
 
-    static ie(document: string, state: StateCode | number): IEValidation {
+    /** Validates an IE for a state given as IBGE code or UF abbreviation (`'SP'`). */
+    static ie(document: string, state: StateInput): IEValidation {
         return new IEValidation(document, state);
     }
 
     /** Generates a valid IE for the given state (unmasked). */
-    static generateIe(state: StateCode | number): string {
+    static generateIe(state: StateInput): string {
         return IEValidation.generate(state);
     }
 

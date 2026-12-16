@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use SafeAccess\Identum\Assets\IE\StateEnum;
+use SafeAccess\Identum\Exceptions\InvalidStateRuleException;
 use SafeAccess\Identum\Identum;
 
 /*
@@ -33,11 +34,29 @@ function parityVectors(): array
     return $data;
 }
 
+/**
+ * Loads the `ieState` section: the same IE validated with the state written in
+ * different ways (UF abbreviation in any case, digits, IBGE code). `uf` is the
+ * UF the validator reports, or null when the state must be rejected.
+ *
+ * @return list<array{input: string, state: string|int, uf: string|null}>
+ */
+function ieStateVectors(): array
+{
+    $json = (string) file_get_contents(dirname(__DIR__, 4) . '/parity-vectors.json');
+
+    /** @var array{ieState: list<array{input: string, state: string|int, uf: string|null}>} $data */
+    $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+    return $data['ieState'];
+}
+
 $vectors = parityVectors();
+$ieStates = ieStateVectors();
 
 $verb = fn (bool $valid): string => $valid ? 'accepts' : 'rejects';
 
-describe('Parity — same input, same output in PHP and TypeScript', function () use ($vectors, $verb) {
+describe('Parity — same input, same output in PHP and TypeScript', function () use ($vectors, $ieStates, $verb) {
 
     $simple = [
         'CPF' => 'cpf',
@@ -78,6 +97,25 @@ describe('Parity — same input, same output in PHP and TypeScript', function ()
                 if (array_key_exists('reason', $case)) {
                     expect($result->reason?->value)->toBe($case['reason']);
                 }
+            });
+        }
+    });
+
+    describe('IE state input', function () use ($ieStates) {
+        foreach ($ieStates as $i => $case) {
+            $state = json_encode($case['state'], JSON_THROW_ON_ERROR);
+            $outcome = $case['uf'] === null ? 'rejects' : "reads as {$case['uf']}";
+            it("#{$i} {$outcome} state {$state}", function () use ($case) {
+                if ($case['uf'] === null) {
+                    expect(fn () => Identum::ie($case['input'], $case['state']))
+                        ->toThrow(InvalidStateRuleException::class);
+
+                    return;
+                }
+
+                $result = Identum::ie($case['input'], $case['state'])->validate();
+                expect($result->valid)->toBeTrue();
+                expect($result->meta?->uf)->toBe($case['uf']);
             });
         }
     });

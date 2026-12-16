@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Identum, StateEnum } from '../src/index.js';
+import { Identum, StateEnum, InvalidStateRuleException } from '../src/index.js';
 
 /**
  * Cross-language parity tests.
@@ -11,6 +11,13 @@ import { Identum, StateEnum } from '../src/index.js';
  * loaded by BOTH packages — this file and packages/php/tests/Unit/ParityTest.php.
  * Add or change cases ONLY in that JSON so PHP and TypeScript can never drift.
  */
+
+/** The same IE validated with the state written in different ways. */
+interface IeStateCase {
+    input: string;
+    state: string | number;
+    uf: string | null;
+}
 
 interface ParityCase {
     input: string;
@@ -96,6 +103,23 @@ describe('Parity — same input, same output in PHP and TypeScript', () => {
             const state = StateEnum[c.state as keyof typeof StateEnum];
             it(`${verb(c.valid)} ${c.input} (${c.state})`, () =>
                 assertCase(Identum.ie(c.input, state).validate(), c));
+        }
+    });
+
+    describe('IE state input', () => {
+        const cases = (vectors as unknown as { ieState: IeStateCase[] }).ieState;
+        for (const [i, c] of cases.entries()) {
+            const outcome = c.uf === null ? 'rejects' : `reads as ${c.uf}`;
+            it(`#${i} ${outcome} state ${JSON.stringify(c.state)}`, () => {
+                if (c.uf === null) {
+                    expect(() => Identum.ie(c.input, c.state)).toThrow(InvalidStateRuleException);
+                    return;
+                }
+
+                const result = Identum.ie(c.input, c.state).validate();
+                expect(result.valid).toBe(true);
+                expect(result.meta?.uf).toBe(c.uf);
+            });
         }
     });
 });

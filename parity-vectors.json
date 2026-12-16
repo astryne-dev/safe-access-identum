@@ -79,5 +79,22 @@
         { "input": "550e8400-e29b-41d4-a716-446655440000", "valid": true },
         { "input": "52998224724", "valid": false, "reason": "bad_check_digit" },
         { "input": "abc", "valid": false, "reason": "invalid_format" }
+    ],
+    "ieState": [
+        { "input": "343173196450", "state": "SP", "uf": "SP" },
+        { "input": "343173196450", "state": "sp", "uf": "SP" },
+        { "input": "343173196450", "state": " Sp ", "uf": "SP" },
+        { "input": "343173196450", "state": "35", "uf": "SP" },
+        { "input": "343173196450", "state": 35, "uf": "SP" },
+        { "input": "153189458", "state": "ba", "uf": "BA" },
+        { "input": "7908930932562", "state": "mg", "uf": "MG" },
+        { "input": "7908930932562", "state": "031", "uf": "MG" },
+        { "input": "343173196450", "state": "XX", "uf": null },
+        { "input": "343173196450", "state": "", "uf": null },
+        { "input": "343173196450", "state": "S P", "uf": null },
+        { "input": "343173196450", "state": "99", "uf": null },
+        { "input": "343173196450", "state": "sao paulo", "uf": null },
+        { "input": "343173196450", "state": "constructor", "uf": null },
+        { "input": "343173196450", "state": "__proto__", "uf": null }
     ]
 }

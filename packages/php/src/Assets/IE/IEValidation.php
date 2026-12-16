@@ -103,13 +103,56 @@ final class IEValidation extends AbstractValidatableDocumentRules
         StateEnum::RN->value => '20',
     ];
 
-    public function __construct(
-        string $value,
-        protected StateEnum|int $state,
-    ) {
+    /** IBGE code of the state, resolved from what the caller passed. */
+    protected int $state;
+
+    /**
+     * @param string                 $value The IE number, masked or not.
+     * @param StateEnum|int|string   $state The IBGE code (`35`, `StateEnum::SP`) or the
+     *                                      UF abbreviation in any case (`'SP'`, `'sp'`).
+     *
+     * @throws InvalidStateRuleException When the state is not a Brazilian UF.
+     */
+    public function __construct(string $value, StateEnum|int|string $state)
+    {
         parent::__construct($value);
 
+        $this->state = self::stateCode($state);
         $this->doRule();
+    }
+
+    /**
+     * Resolves a state to its IBGE code.
+     *
+     * Strings are trimmed; a string of digits is read as the IBGE code, anything
+     * else as a UF abbreviation in any case. Returns 0 for an unknown UF, which no
+     * rule is registered under.
+     */
+    private static function stateCode(StateEnum|int|string $state): int
+    {
+        if ($state instanceof StateEnum) {
+            return $state->value;
+        }
+
+        if (is_int($state)) {
+            return $state;
+        }
+
+        $value = trim($state);
+
+        if (preg_match('/^[0-9]+$/', $value) === 1) {
+            return (int) $value;
+        }
+
+        $uf = strtoupper($value);
+
+        foreach (StateEnum::cases() as $case) {
+            if ($case->name === $uf) {
+                return $case->value;
+            }
+        }
+
+        return 0;
     }
 
     /**
@@ -122,9 +165,9 @@ final class IEValidation extends AbstractValidatableDocumentRules
      * Intended for tests/fixtures, not a hot path. States with 13-digit formats
      * (AC, DF) have a sparser valid space and can take tens of milliseconds.
      */
-    public static function generate(StateEnum|int $state): string
+    public static function generate(StateEnum|int|string $state): string
     {
-        $code = $state instanceof StateEnum ? $state->value : $state;
+        $code = self::stateCode($state);
 
         if (!array_key_exists($code, self::GENERATE_LENGTHS)) {
             throw new InvalidStateRuleException('ie', '');
@@ -139,7 +182,7 @@ final class IEValidation extends AbstractValidatableDocumentRules
             $length = $lengths[random_int(0, count($lengths) - 1)];
             $candidate = self::randomDigits($length, $prefix);
 
-            if ((new self($candidate, $state))->doValidate() === null) {
+            if ((new self($candidate, $code))->doValidate() === null) {
                 return $candidate;
             }
         }
@@ -164,13 +207,11 @@ final class IEValidation extends AbstractValidatableDocumentRules
      */
     protected function doRule(): static
     {
-        $state = $this->state instanceof StateEnum ? $this->state->value : $this->state;
-
-        if (!array_key_exists($state, $this->alias)) {
+        if (!array_key_exists($this->state, $this->alias)) {
             throw new InvalidStateRuleException('ie', $this->sanitize($this->raw));
         }
 
-        $this->rule = $this->alias[$state];
+        $this->rule = $this->alias[$this->state];
 
         return $this;
     }
@@ -193,8 +234,6 @@ final class IEValidation extends AbstractValidatableDocumentRules
     /** The UF is known upfront (it is the dispatch key), so echo it back as metadata. */
     protected function extractMeta(string $normalized): DocumentMeta
     {
-        $state = $this->state instanceof StateEnum ? $this->state : StateEnum::from($this->state);
-
-        return new DocumentMeta(uf: $state->name);
+        return new DocumentMeta(uf: StateEnum::from($this->state)->name);
     }
 }
