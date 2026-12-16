@@ -1,6 +1,6 @@
 {
     "name": "@safeaccess/identum",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "private": false,
     "description": "Brazilian document validation (CPF, CNPJ, CNH, CEP, CNS, PIS, IE, RENAVAM, Mercosul Plate, Voter Title, Payment Card, PIX key, Certificate) — JavaScript/TypeScript",
     "license": "MIT",
