@@ -39,8 +39,8 @@ function validateCpf(string $cpf): bool {
 **With this library:**
 
 ```php
-Identum::cpf('529.982.247-25')->validate(); // true — formatting stripped automatically
-Identum::ie('343.173.196.450', StateEnum::SP)->validate(); // true — all 27 states
+Identum::cpf('529.982.247-25')->isValid(); // true — formatting stripped automatically
+Identum::ie('343.173.196.450', StateEnum::SP)->isValid(); // true — all 27 states
 ```
 
 The same API in TypeScript, identical output for identical input.
@@ -51,7 +51,7 @@ The same API in TypeScript, identical output for identical input.
 
 **Don't use it as a source of business rules you can't inspect.** All validation algorithms are open, documented, and unit-tested — so you can audit exactly what's being checked. If a government specification changes, open an issue.
 
-> **Version 2.0.** `validate()` now returns a rich result object instead of a boolean, and there are new capabilities (`format`, `generate`, metadata) and document types. Upgrading from 1.x? See [Migrating from 1.x](#migrating-from-1x).
+> **Version 0.2.** `validate()` now returns a rich result object instead of a boolean, and there are new capabilities (`format`, `generate`, metadata) and document types. Upgrading from 0.1.x? See [Migrating from 0.1.x](#migrating-from-01x).
 
 ## Features
 
@@ -126,7 +126,7 @@ $result = Identum::cpf('529.982.247-25')->validate();
 $result->valid;       // true
 $result->reason;      // null (a ReasonCode enum when invalid)
 $result->normalized;  // '52998224725'
-$result->meta?->uf;   // 'SP' — fiscal region
+$result->meta?->uf;   // 'ES-RJ' — fiscal region from the 9th digit
 
 $bad = Identum::cpf('529.982.247-24')->validate();
 $bad->valid;          // false
@@ -180,7 +180,7 @@ const result = Identum.cpf('529.982.247-25').validate();
 result.valid; // true
 result.reason; // null (a ReasonCode when invalid)
 result.normalized; // '52998224725'
-result.meta?.uf; // 'SP' — fiscal region
+result.meta?.uf; // 'ES-RJ' — fiscal region from the 9th digit
 
 const bad = Identum.cpf('529.982.247-24').validate();
 bad.valid; // false
@@ -227,7 +227,7 @@ All validator classes share the same fluent interface after construction:
 
 `denyList()` and `allowList()` are fluent and can be chained before `validate()`. Matching is **format-agnostic** — both the input and the list entries are passed through the same sanitization the validator uses, so `'529.982.247-25'` matches a list entry of `'52998224725'`. When a value appears in both lists, **allow list wins**.
 
-> `blacklist()` / `whitelist()` still work as deprecated aliases of `denyList()` / `allowList()` and will be removed in 3.0.
+> `blacklist()` / `whitelist()` still work as deprecated aliases of `denyList()` / `allowList()` and will be removed in a later breaking release.
 
 ### The result object
 
@@ -345,15 +345,15 @@ import { CPFValidation } from '@safeaccess/identum/cpf'; // only CPF ends up in 
 
 Every document has a subpath (`/cpf`, `/cnpj`, `/ie`, `/cartao`, `/pix`, `/certidao`, …). The package is marked `sideEffects: false`. The root barrel (`@safeaccess/identum`) still re-exports everything for convenience.
 
-## Migrating from 1.x
+## Migrating from 0.1.x
 
-Version 2.0 reshapes the API and adds capabilities and document types. Both packages change in lockstep, so the same steps apply to PHP and TypeScript. Checksums, sanitization, and all 1.x documents are unchanged — a value valid in 1.x is still valid in 2.0.
+Version 0.2 reshapes the API and adds capabilities and document types. Both packages change in lockstep, so the same steps apply to PHP and TypeScript. Checksums, sanitization, and all 0.1.x documents are unchanged — a value valid in 0.1.x is still valid in 0.2.
 
-| 1.x                                      | 2.0                                                                              | Why                                             |
+| 0.1.x                                    | 0.2                                                                              | Why                                             |
 | ---------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `validate(): bool`                       | `validate(): ValidationResult` — use `isValid()` for a boolean                   | Rich result: reason, normalized value, metadata |
 | `validateOrFail(): true`                 | `validateOrFail(): void`; exception carries `document` / `reason` / `normalized` | Structured errors                               |
-| `blacklist()` / `whitelist()`            | `denyList()` / `allowList()` (old names deprecated, removed in 3.0)              | Clearer terminology                             |
+| `blacklist()` / `whitelist()`            | `denyList()` / `allowList()` (old names deprecated)                              | Clearer terminology                             |
 | exception message `"cpf: input invalid"` | `"cpf: <reason>"` (e.g. `"cpf: bad_check_digit"`)                                | Message reflects the machine-readable reason    |
 | PHP `Identum::alias()` / `getAlias()`    | removed — use the concrete static factories                                      | Facade simplified, mirrors the JS one           |
 | PHP `CPFValidation::make(...)`           | `new CPFValidation(...)`                                                         | The `make()` trait was removed                  |
@@ -361,12 +361,12 @@ Version 2.0 reshapes the API and adds capabilities and document types. Both pack
 **The one change that touches most codebases:** `validate()` now returns an object, which is **always truthy**. Replace `validate()` used as a boolean with `isValid()`:
 
 ```diff
-- if (Identum::cpf($doc)->validate()) { /* ... */ }   // ⚠️ always truthy in 2.0
+- if (Identum::cpf($doc)->validate()) { /* ... */ }   // ⚠️ always truthy since 0.2
 + if (Identum::cpf($doc)->isValid())  { /* ... */ }
 ```
 
 ```diff
-- if (Identum.cpf(doc).validate()) { /* ... */ }       // ⚠️ always truthy in 2.0
+- if (Identum.cpf(doc).validate()) { /* ... */ }       // ⚠️ always truthy since 0.2
 + if (Identum.cpf(doc).isValid())  { /* ... */ }
 ```
 

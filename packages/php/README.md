@@ -17,7 +17,7 @@ PHP library for validating Brazilian documents — CPF, CNPJ, CNH, CEP, CNS, PIS
 
 ---
 
-> **Version 2.0.** `validate()` now returns a rich result object instead of a boolean, with new capabilities (`format`, `generate`, metadata) and document types. Upgrading from 1.x? See [Migrating from 1.x](https://github.com/felipesauer/safeaccess-identum#migrating-from-1x).
+> **Version 0.2.** `validate()` now returns a rich result object instead of a boolean, with new capabilities (`format`, `generate`, metadata) and document types. Upgrading from 0.1.x? See [Migrating from 0.1.x](https://github.com/felipesauer/safeaccess-identum#migrating-from-01x).
 
 ## Features
 
@@ -90,7 +90,7 @@ $result = Identum::cpf('529.982.247-25')->validate();
 $result->valid;       // true
 $result->reason;      // null (a ReasonCode enum when invalid)
 $result->normalized;  // '52998224725'
-$result->meta?->uf;   // 'SP' — fiscal region
+$result->meta?->uf;   // 'ES-RJ' — fiscal region from the 9th digit
 
 // Validate or throw — the exception carries structured context
 try {
@@ -136,7 +136,7 @@ All validator classes share the same fluent interface after construction:
 | `allowList(string[])` | `static`           | Force-accept the specified values regardless of checksum                            |
 | `raw()`               | `string`           | The input exactly as provided                                                       |
 
-> `blacklist()` / `whitelist()` still work as deprecated aliases of `denyList()` / `allowList()` and will be removed in 3.0.
+> `blacklist()` / `whitelist()` still work as deprecated aliases of `denyList()` / `allowList()` and will be removed in a later breaking release.
 
 **Reason codes** (stable, `snake_case`), in the order they are checked: `invalid_format` → `wrong_length` → `bad_check_digit` → `unknown_uf` → `known_invalid` → `denied`.
 
