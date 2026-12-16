@@ -78,7 +78,7 @@ abstract class AbstractValidatableDocument implements ValidatableDocument
     }
 
     /**
-     * @deprecated 2.0 Use {@see denyList()}. Removed in 3.0.
+     * @deprecated 0.2.0 Use {@see denyList()}. Will be removed in a later breaking release.
      *
      * @param list<string> $values
      * @return static
@@ -89,7 +89,7 @@ abstract class AbstractValidatableDocument implements ValidatableDocument
     }
 
     /**
-     * @deprecated 2.0 Use {@see allowList()}. Removed in 3.0.
+     * @deprecated 0.2.0 Use {@see allowList()}. Will be removed in a later breaking release.
      *
      * @param list<string> $values
      * @return static

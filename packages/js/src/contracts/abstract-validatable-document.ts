@@ -90,12 +90,12 @@ export abstract class AbstractValidatableDocument implements ValidatableDocument
         return this;
     }
 
-    /** @deprecated 2.0 Use {@link denyList}. Removed in 3.0. */
+    /** @deprecated 0.2.0 Use {@link denyList}. Will be removed in a later breaking release. */
     blacklist(values: string[]): this {
         return this.denyList(values);
     }
 
-    /** @deprecated 2.0 Use {@link allowList}. Removed in 3.0. */
+    /** @deprecated 0.2.0 Use {@link allowList}. Will be removed in a later breaking release. */
     whitelist(values: string[]): this {
         return this.allowList(values);
     }
