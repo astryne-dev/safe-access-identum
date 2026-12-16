@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Identum, StateEnum } from '../src/index.js';
 
@@ -18,7 +19,27 @@ interface ParityCase {
     reason?: string | null;
 }
 
-const vectorsPath = fileURLToPath(new URL('../../../parity-vectors.json', import.meta.url));
+/**
+ * Walks up from this file to the nearest `parity-vectors.json`. A fixed relative path breaks
+ * when the tests run from a copy of the package, such as the Stryker sandbox under
+ * `packages/js/.stryker-tmp/`, which sits two levels deeper than `packages/js/tests`.
+ */
+function findVectors(start: string): string {
+    let dir = start;
+    for (;;) {
+        const candidate = join(dir, 'parity-vectors.json');
+        if (existsSync(candidate)) {
+            return candidate;
+        }
+        const parent = dirname(dir);
+        if (parent === dir) {
+            throw new Error('parity-vectors.json not found above ' + start);
+        }
+        dir = parent;
+    }
+}
+
+const vectorsPath = findVectors(dirname(fileURLToPath(import.meta.url)));
 const vectors = JSON.parse(readFileSync(vectorsPath, 'utf-8')) as Record<string, ParityCase[]>;
 
 const verb = (valid: boolean): string => (valid ? 'accepts' : 'rejects');
