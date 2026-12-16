@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/felipesauer/safeaccess-identum/compare/v0.3.0...v0.3.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* generate PIX phone keys with a real Brazilian area code ([#132](https://github.com/felipesauer/safeaccess-identum/issues/132)) ([bad71e7](https://github.com/felipesauer/safeaccess-identum/commit/bad71e78646c67c7b36b1cb189ff70eca7f3984c))
+
 ## [0.3.0](https://github.com/felipesauer/safeaccess-identum/compare/v0.2.1...v0.3.0) (2026-12-16)
 
 
