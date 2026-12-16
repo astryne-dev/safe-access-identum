@@ -110,6 +110,7 @@ Identum.cpf('000.000.000-00').allowList(['000.000.000-00']).isValid(); // true
 // Format / strip / generate
 Identum.cpf('52998224725').format(); // '529.982.247-25'
 Identum.cpf('529.982.247-25').strip(); // '52998224725'
+Identum.cartao('4111111111111111').format(); // '4111 1111 1111 1111'
 Identum.generateCpf(); // e.g. '76502099010'
 Identum.generateCnpj(true); // e.g. '12.345.678/0001-95'
 ```

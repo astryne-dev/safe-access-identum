@@ -148,6 +148,7 @@ Identum::cpf('000.000.000-00')->allowList(['000.000.000-00'])->isValid(); // tru
 // Format / strip
 Identum::cpf('52998224725')->format();     // '529.982.247-25'
 Identum::cpf('529.982.247-25')->strip();   // '52998224725'
+Identum::cartao('378282246310005')->format(); // '3782 822463 10005' (Amex 4-6-5)
 
 // Generate valid documents for tests
 Identum::generateCpf();                     // e.g. '76502099010'
@@ -204,6 +205,7 @@ Identum.cpf('000.000.000-00').allowList(['000.000.000-00']).isValid(); // true
 // Format / strip
 Identum.cpf('52998224725').format(); // '529.982.247-25'
 Identum.cpf('529.982.247-25').strip(); // '52998224725'
+Identum.cartao('4111111111111111').format(); // '4111 1111 1111 1111'
 
 // Generate valid documents for tests
 Identum.generateCpf(); // e.g. '76502099010'
